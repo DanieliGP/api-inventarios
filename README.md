@@ -1,6 +1,6 @@
 ﻿# API de Inventarios
 
-API REST para la gestión de inventarios (curso de Frameworks con NestJS).
+API REST para la gestión de inventarios (curso de Frameworks, NestJS + Supabase + Prisma).
 
 ## Ejecutar
 
@@ -11,11 +11,27 @@ npm run start:dev
 
 - API: http://localhost:3000
 
+## Configuración
+
+1. Crea un proyecto en Supabase y copia la cadena **Session pooler** (puerto 5432).
+2. Crea tu `.env` a partir de la plantilla y pega la cadena:
+
+```bash
+copy .env.example .env
+```
+
+3. Aplica la migración y genera el cliente:
+
+```bash
+npx prisma migrate dev --name init
+npx prisma generate
+```
+
 ## Endpoints
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | /health | Estado de la API |
+| GET | /health | Estado de la API y la base de datos |
 
 ## Mi API de Inventarios
 
@@ -49,3 +65,6 @@ Ejemplos de URLs REST:
 
 5. **¿Qué hace cada una de estas piezas de NestJS: module, controller y service?**
    El `module` agrupa y conecta las piezas de un recurso; el `controller` atiende las rutas HTTP; el `service` contiene la lógica de negocio y el acceso a datos.
+
+## Notas
+- `.env` contiene secretos y **no** se sube a GitHub (usa `.env.example`).
