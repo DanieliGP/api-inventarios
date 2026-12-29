@@ -38,10 +38,30 @@ npx prisma generate
 | POST | /categorias | Crear categoría |
 | PATCH | /categorias/:id | Actualizar categoría |
 | DELETE | /categorias/:id | Eliminar categoría |
+| GET | /productos | Listar productos (paginado y con filtros) |
+| GET | /productos/:id | Obtener un producto |
+| POST | /productos | Crear producto |
+| PATCH | /productos/:id | Actualizar producto |
+| DELETE | /productos/:id | Eliminar producto |
 
-## Nombres duplicados en categorías
+### Parámetros de consulta de `GET /productos`
 
-`nombre` es único en la base. Si se crea dos veces la misma categoría, la segunda operación falla: en esta versión responde `500`, pero lo correcto es `409 Conflict`. Un `500` significa que el servidor tuvo un fallo inesperado, mientras que aquí el problema es previsible y viene de los datos del cliente (un nombre repetido); el código `409` comunica ese conflicto sin culpar al servidor.
+| Parámetro | Tipo | Por defecto | Descripción |
+|---|---|---|---|
+| `page` | entero ≥ 1 | `1` | Número de página |
+| `limit` | entero entre 1 y 100 | `10` | Cantidad de productos por página |
+| `search` | texto | — | Busca en `nombre` o `codigo` sin distinguir mayúsculas |
+| `categoriaId` | entero | — | Filtra los productos de una categoría |
+
+La respuesta trae `{ data, meta }`, donde `meta` incluye `total`, `page`, `limit` y `totalPages`. Cada producto incluye `categoria: { id, nombre }`. El campo `stock` no se acepta al crear ni actualizar desde el cliente: solo lo modifican los movimientos de inventario.
+
+## Nombres duplicados y errores de Prisma
+
+Un nombre de categoría o un código de producto repetido responde `409 Conflict`, y una categoría inexistente o con productos asociados responde `409`; un registro que no existe responde `404`. Todo esto lo resuelve un filtro global de excepciones de Prisma (`P2002` y `P2003` → `409`, `P2025` → `404`), no el servidor con un `500`.
+
+## ¿Por qué no hay `try/catch` en los services?
+
+En NestJS los services solo **lanzan** errores (`throw new NotFoundException(...)` o el propio error de Prisma); un filtro de excepciones global los atrapa una sola vez y decide el código HTTP. Así evitamos repetir un `try/catch` en cada método y no mezclamos la lógica de negocio con las respuestas HTTP. Solo usaría `try/catch` cuando necesite hacer algo que Nest no hace: recuperarme y responder otra cosa (como `/health`, que devuelve `503` si falla la base), traducir un error de una librería o cerrar recursos en `finally`.
 
 ## Mi API de Inventarios
 
