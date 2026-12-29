@@ -1,6 +1,6 @@
 ﻿# API de Inventarios
 
-API REST para la gestión de inventarios (curso de Frameworks con NestJS).
+API REST para la gestión de inventarios (curso de Frameworks, NestJS + Supabase + Prisma).
 
 ## Ejecutar
 
@@ -10,12 +10,58 @@ npm run start:dev
 ```
 
 - API: http://localhost:3000
+- Swagger: http://localhost:3000/docs
+
+## Configuración
+
+1. Crea un proyecto en Supabase y copia la cadena **Session pooler** (puerto 5432).
+2. Crea tu `.env` a partir de la plantilla y pega la cadena:
+
+```bash
+copy .env.example .env
+```
+
+3. Aplica la migración y genera el cliente:
+
+```bash
+npx prisma migrate dev --name init
+npx prisma generate
+```
 
 ## Endpoints
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | /health | Estado de la API |
+| GET | /health | Estado de la API y la base de datos |
+| GET | /categorias | Listar categorías |
+| GET | /categorias/:id | Obtener una categoría |
+| POST | /categorias | Crear categoría |
+| PATCH | /categorias/:id | Actualizar categoría |
+| DELETE | /categorias/:id | Eliminar categoría |
+| GET | /productos | Listar productos (paginado y con filtros) |
+| GET | /productos/:id | Obtener un producto |
+| POST | /productos | Crear producto |
+| PATCH | /productos/:id | Actualizar producto |
+| DELETE | /productos/:id | Eliminar producto |
+
+### Parámetros de consulta de `GET /productos`
+
+| Parámetro | Tipo | Por defecto | Descripción |
+|---|---|---|---|
+| `page` | entero ≥ 1 | `1` | Número de página |
+| `limit` | entero entre 1 y 100 | `10` | Cantidad de productos por página |
+| `search` | texto | — | Busca en `nombre` o `codigo` sin distinguir mayúsculas |
+| `categoriaId` | entero | — | Filtra los productos de una categoría |
+
+La respuesta trae `{ data, meta }`, donde `meta` incluye `total`, `page`, `limit` y `totalPages`. Cada producto incluye `categoria: { id, nombre }`. El campo `stock` no se acepta al crear ni actualizar desde el cliente: solo lo modifican los movimientos de inventario.
+
+## Nombres duplicados y errores de Prisma
+
+Un nombre de categoría o un código de producto repetido responde `409 Conflict`, y una categoría inexistente o con productos asociados responde `409`; un registro que no existe responde `404`. Todo esto lo resuelve un filtro global de excepciones de Prisma (`P2002` y `P2003` → `409`, `P2025` → `404`), no el servidor con un `500`.
+
+## ¿Por qué no hay `try/catch` en los services?
+
+En NestJS los services solo **lanzan** errores (`throw new NotFoundException(...)` o el propio error de Prisma); un filtro de excepciones global los atrapa una sola vez y decide el código HTTP. Así evitamos repetir un `try/catch` en cada método y no mezclamos la lógica de negocio con las respuestas HTTP. Solo usaría `try/catch` cuando necesite hacer algo que Nest no hace: recuperarme y responder otra cosa (como `/health`, que devuelve `503` si falla la base), traducir un error de una librería o cerrar recursos en `finally`.
 
 ## Mi API de Inventarios
 
@@ -49,3 +95,6 @@ Ejemplos de URLs REST:
 
 5. **¿Qué hace cada una de estas piezas de NestJS: module, controller y service?**
    El `module` agrupa y conecta las piezas de un recurso; el `controller` atiende las rutas HTTP; el `service` contiene la lógica de negocio y el acceso a datos.
+
+## Notas
+- `.env` contiene secretos y **no** se sube a GitHub (usa `.env.example`).
