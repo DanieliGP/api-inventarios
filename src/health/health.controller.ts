@@ -1,12 +1,23 @@
-﻿import { Controller, Get } from '@nestjs/common';
+﻿import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Controller('health')
 export class HealthController {
+  constructor(private readonly prisma: PrismaService) {}
+
   @Get()
-  check() {
+  async check() {
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+    } catch {
+      throw new ServiceUnavailableException(
+        'No hay conexión con la base de datos',
+      );
+    }
     return {
       status: 'ok',
       servicio: 'api-inventarios',
+      db: 'ok',
       timestamp: new Date().toISOString(),
     };
   }
