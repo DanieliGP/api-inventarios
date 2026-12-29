@@ -1,0 +1,21 @@
+meta {
+  name: Actualizar categoría
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/categorias/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "descripcion": "Descripción actualizada"
+  }
+}
+
+assert {
+  res.status: eq 200
+}
