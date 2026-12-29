@@ -1,0 +1,21 @@
+meta {
+  name: Actualizar producto
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/productos/1
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "precio": 79.5
+  }
+}
+
+assert {
+  res.status: eq 200
+}
