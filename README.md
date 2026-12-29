@@ -10,6 +10,7 @@ npm run start:dev
 ```
 
 - API: http://localhost:3000
+- Swagger: http://localhost:3000/docs
 
 ## Configuración
 
@@ -32,6 +33,15 @@ npx prisma generate
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | /health | Estado de la API y la base de datos |
+| GET | /categorias | Listar categorías |
+| GET | /categorias/:id | Obtener una categoría |
+| POST | /categorias | Crear categoría |
+| PATCH | /categorias/:id | Actualizar categoría |
+| DELETE | /categorias/:id | Eliminar categoría |
+
+## Nombres duplicados en categorías
+
+`nombre` es único en la base. Si se crea dos veces la misma categoría, la segunda operación falla: en esta versión responde `500`, pero lo correcto es `409 Conflict`. Un `500` significa que el servidor tuvo un fallo inesperado, mientras que aquí el problema es previsible y viene de los datos del cliente (un nombre repetido); el código `409` comunica ese conflicto sin culpar al servidor.
 
 ## Mi API de Inventarios
 
