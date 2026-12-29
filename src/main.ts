@@ -3,6 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
+import { PrismaExceptionFilter } from './prisma-exception/prisma-exception.filter.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -18,6 +19,9 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
+  // Convierte errores de Prisma (duplicados, relaciones) en respuestas HTTP.
+  app.useGlobalFilters(new PrismaExceptionFilter());
 
   // Documentación interactiva en /docs
   const config = new DocumentBuilder()
