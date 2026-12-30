@@ -1,0 +1,24 @@
+meta {
+  name: Registrar entrada
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/movimientos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "productoId": 1,
+    "tipo": "ENTRADA",
+    "cantidad": 20,
+    "motivo": "Compra a proveedor"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
