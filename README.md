@@ -71,15 +71,15 @@ Los movimientos son una tabla transaccional: se crean y **no se editan ni se bor
 
 ## Experimento de rollback
 
-> Pendiente de ejecutar y documentar. Al crear un movimiento, el registro y el cambio de stock van en una `$transaction`. Si se lanza un error a propósito después de crear el movimiento (`throw new Error('boom')`), la API debe responder `500`, el stock del producto **no** debe cambiar y el movimiento **no** debe guardarse: la transacción se revierte por completo (todo o nada).
-
-- Resultado del experimento: _(por completar)_
+Se lanzó un error intencional (`throw new Error('boom')`) dentro de `$transaction`, después de actualizar el stock y crear el movimiento. Al enviar una `ENTRADA` de 20 unidades al producto `3` (con `stock: 70`), la API respondió `500 Internal Server Error`, pero el stock permaneció en `70` y no se guardó el movimiento. Esto demuestra que una transacción es atómica ("todo o nada"): si algo falla a la mitad, PostgreSQL deshace todos los cambios (*rollback*) para evitar datos inconsistentes.
 
 ## Prueba de concurrencia
 
-> Pendiente de ejecutar y documentar. Con un producto con stock `10`, enviar a la vez 6 salidas de 5 unidades. Solo 2 deben responder `201` y las otras 4 `409 Stock insuficiente`, porque la actualización condicional (`stock gte cantidad`) evita que el stock quede negativo.
+Con el producto `3` en `stock: 10`, se enviaron 6 peticiones simultáneas `POST /movimientos` de tipo `SALIDA` por `5` unidades cada una.
 
-- Resultado de la prueba: _(por completar)_
+Resultado obtenido: `201, 201, 409, 409, 409, 409`
+
+Solo 2 peticiones fueron aceptadas (descontando 10 unidades en total) y las otras 4 fueron rechazadas con `409 Conflict` ("Stock insuficiente"), evitando que el stock quedara negativo gracias al `updateMany` condicional con `gte` dentro de `$transaction`.
 
 ## Nombres duplicados y errores de Prisma
 
