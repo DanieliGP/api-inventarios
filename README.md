@@ -43,6 +43,9 @@ npx prisma generate
 | POST | /productos | Crear producto |
 | PATCH | /productos/:id | Actualizar producto |
 | DELETE | /productos/:id | Eliminar producto |
+| POST | /movimientos | Registrar una entrada o salida de stock |
+| GET | /movimientos | Listar movimientos (paginado y con filtros) |
+| GET | /movimientos/:id | Obtener un movimiento |
 
 ### Parámetros de consulta de `GET /productos`
 
@@ -54,6 +57,29 @@ npx prisma generate
 | `categoriaId` | entero | — | Filtra los productos de una categoría |
 
 La respuesta trae `{ data, meta }`, donde `meta` incluye `total`, `page`, `limit` y `totalPages`. Cada producto incluye `categoria: { id, nombre }`. El campo `stock` no se acepta al crear ni actualizar desde el cliente: solo lo modifican los movimientos de inventario.
+
+### Parámetros de consulta de `GET /movimientos`
+
+| Parámetro | Tipo | Por defecto | Descripción |
+|---|---|---|---|
+| `page` | entero ≥ 1 | `1` | Número de página |
+| `limit` | entero entre 1 y 100 | `10` | Cantidad de movimientos por página |
+| `productoId` | entero | — | Filtra los movimientos de un producto |
+| `tipo` | `ENTRADA` o `SALIDA` | — | Filtra por tipo de movimiento |
+
+Los movimientos son una tabla transaccional: se crean y **no se editan ni se borran** (no hay `PATCH` ni `DELETE`). Una `ENTRADA` suma la cantidad al stock y una `SALIDA` la resta, todo dentro de una transacción. Una salida mayor al stock disponible responde `409 Stock insuficiente` y no cambia nada.
+
+## Experimento de rollback
+
+> Pendiente de ejecutar y documentar. Al crear un movimiento, el registro y el cambio de stock van en una `$transaction`. Si se lanza un error a propósito después de crear el movimiento (`throw new Error('boom')`), la API debe responder `500`, el stock del producto **no** debe cambiar y el movimiento **no** debe guardarse: la transacción se revierte por completo (todo o nada).
+
+- Resultado del experimento: _(por completar)_
+
+## Prueba de concurrencia
+
+> Pendiente de ejecutar y documentar. Con un producto con stock `10`, enviar a la vez 6 salidas de 5 unidades. Solo 2 deben responder `201` y las otras 4 `409 Stock insuficiente`, porque la actualización condicional (`stock gte cantidad`) evita que el stock quede negativo.
+
+- Resultado de la prueba: _(por completar)_
 
 ## Nombres duplicados y errores de Prisma
 
