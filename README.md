@@ -21,12 +21,21 @@ npm run start:dev
 copy .env.example .env
 ```
 
-3. Aplica la migración y genera el cliente:
+3. Aplica las migraciones, genera el cliente y siembra los datos iniciales:
 
 ```bash
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 npx prisma generate
+npm run seed
 ```
+
+`npm run seed` es idempotente: crea la cuenta `ADMIN` (`admin@inventarios.com` /
+`Admin1234` por defecto, configurable con `ADMIN_EMAIL` y `ADMIN_PASSWORD`),
+4 categorías y 12 productos (para probar la página 2).
+
+> La migración `20261106200418_init` solo creaba `Categoria`; la migración
+> `20261230_auth_y_esquema_completo` crea `Producto`, `Movimiento`, `Usuario` y
+> los enums, y se puede aplicar aunque la primera ya se haya ejecutado.
 
 ## Endpoints
 
@@ -122,5 +131,23 @@ Ejemplos de URLs REST:
 5. **¿Qué hace cada una de estas piezas de NestJS: module, controller y service?**
    El `module` agrupa y conecta las piezas de un recurso; el `controller` atiende las rutas HTTP; el `service` contiene la lógica de negocio y el acceso a datos.
 
+## Autenticación y roles (Tarea 6)
+
+Todas las rutas piden `Authorization: Bearer <accessToken>`, salvo `/health`,
+`POST /auth/login` y `POST /auth/register`.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | /auth/login | Devuelve `{ accessToken }` (HS256 con `sub`, `email`, `rol`) |
+| POST | /auth/register | Crea siempre `BODEGUERO` (el rol enviado por el cliente se ignora) |
+| GET | /auth/me | Devuelve `{ sub, email, rol }` del usuario actual |
+
+- **ADMIN**: crear, editar y eliminar categorías y productos.
+- **BODEGUERO**: solo consultar y registrar movimientos; las escrituras responden `403`.
+- La clave se guarda hasheada con `scrypt` y sal aleatoria (`Usuario.passwordHash`).
+
 ## Notas
 - `.env` contiene secretos y **no** se sube a GitHub (usa `.env.example`).
+- En Render define `DATABASE_URL` y `JWT_SECRET`; build:
+  `npm install && npx prisma generate && npx prisma migrate deploy && npm run build`;
+  start: `npm run start:prod`.
