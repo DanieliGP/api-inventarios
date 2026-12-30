@@ -1,0 +1,24 @@
+meta {
+  name: Registrar bodeguero
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nombre": "Ana",
+    "email": "ana@inventarios.com",
+    "password": "12345678"
+  }
+}
+
+assert {
+  res.status: eq 201
+  res.body.rol: eq BODEGUERO
+}

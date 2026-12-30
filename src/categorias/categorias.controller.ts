@@ -9,6 +9,8 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Roles } from '../auth/decorators.js';
+import { Rol } from '../generated/prisma/enums.js';
 import { CategoriasService } from './categorias.service.js';
 import { CreateCategoriaDto } from './dto/create-categoria.dto.js';
 import { UpdateCategoriaDto } from './dto/update-categoria.dto.js';
@@ -18,6 +20,7 @@ import { UpdateCategoriaDto } from './dto/update-categoria.dto.js';
 export class CategoriasController {
   constructor(private readonly categoriasService: CategoriasService) {}
 
+  @Roles(Rol.ADMIN)
   @Post()
   create(@Body() dto: CreateCategoriaDto) {
     return this.categoriasService.create(dto);
@@ -33,6 +36,7 @@ export class CategoriasController {
     return this.categoriasService.findOne(id);
   }
 
+  @Roles(Rol.ADMIN)
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
@@ -41,6 +45,7 @@ export class CategoriasController {
     return this.categoriasService.update(id, dto);
   }
 
+  @Roles(Rol.ADMIN)
   @Delete(':id')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.categoriasService.remove(id);
