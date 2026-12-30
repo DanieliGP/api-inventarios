@@ -1,4 +1,6 @@
-// Contrato de datos de la API de Inventarios.
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -8,7 +10,11 @@ datasource db {
   provider = "postgresql"
 }
 
-// Tabla maestra de categorías: agrupa productos.
+enum TipoMovimiento {
+  ENTRADA
+  SALIDA
+}
+
 model Categoria {
   id          Int        @id @default(autoincrement())
   nombre      String     @unique
@@ -18,19 +24,32 @@ model Categoria {
   updatedAt   DateTime   @updatedAt
 }
 
-// Tabla maestra de productos: cada uno pertenece a una categoría.
 model Producto {
-  id          Int      @id @default(autoincrement())
-  codigo      String   @unique
+  id          Int          @id @default(autoincrement())
+  codigo      String       @unique
   nombre      String
   descripcion String?
-  precio      Decimal  @db.Decimal(10, 2)
-  stock       Int      @default(0)
-  stockMinimo Int      @default(0)
+  precio      Decimal      @db.Decimal(10, 2)
+  stock       Int          @default(0)
+  stockMinimo Int          @default(0)
   categoriaId Int
-  categoria   Categoria @relation(fields: [categoriaId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  categoria   Categoria    @relation(fields: [categoriaId], references: [id])
+  movimientos Movimiento[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
   @@index([categoriaId])
+}
+
+model Movimiento {
+  id         Int            @id @default(autoincrement())
+  productoId Int
+  producto   Producto       @relation(fields: [productoId], references: [id])
+  tipo       TipoMovimiento
+  cantidad   Int
+  motivo     String?
+  fecha      DateTime       @default(now())
+  createdAt  DateTime       @default(now())
+
+  @@index([productoId])
 }
