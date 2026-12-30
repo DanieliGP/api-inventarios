@@ -1,0 +1,15 @@
+meta {
+  name: Obtener movimiento
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/movimientos/1
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}

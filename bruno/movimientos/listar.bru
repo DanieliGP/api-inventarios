@@ -1,0 +1,22 @@
+meta {
+  name: Listar movimientos
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/movimientos?page=1&limit=5
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 1
+  limit: 5
+  ~productoId: 1
+  ~tipo: SALIDA
+}
+
+assert {
+  res.status: eq 200
+}

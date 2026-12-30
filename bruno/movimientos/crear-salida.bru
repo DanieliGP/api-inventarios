@@ -1,0 +1,24 @@
+meta {
+  name: Registrar salida
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/movimientos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "productoId": 1,
+    "tipo": "SALIDA",
+    "cantidad": 5,
+    "motivo": "Venta"
+  }
+}
+
+assert {
+  res.status: eq 201
+}
