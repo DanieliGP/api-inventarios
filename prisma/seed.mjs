@@ -40,16 +40,16 @@ try {
   const password = process.env.ADMIN_PASSWORD ?? 'Admin1234';
 
   await pool.query(
-    `INSERT INTO "Usuario" (nombre, email, "passwordHash", rol)
-     VALUES ('Administrador', $1, $2, 'ADMIN')
+    `INSERT INTO "Usuario" (nombre, email, "passwordHash", rol, "updatedAt")
+     VALUES ('Administrador', $1, $2, 'ADMIN', NOW())
      ON CONFLICT (email) DO NOTHING`,
     [email, hash(password)],
   );
 
   for (const [nombre, descripcion] of categorias) {
     await pool.query(
-      `INSERT INTO "Categoria" (nombre, descripcion)
-       VALUES ($1, $2)
+      `INSERT INTO "Categoria" (nombre, descripcion, "updatedAt")
+       VALUES ($1, $2, NOW())
        ON CONFLICT (nombre) DO NOTHING`,
       [nombre, descripcion],
     );
@@ -60,8 +60,8 @@ try {
 
   for (const [codigo, nombre, descripcion, precio, stock, stockMinimo, categoria] of productos) {
     await pool.query(
-      `INSERT INTO "Producto" (codigo, nombre, descripcion, precio, stock, "stockMinimo", "categoriaId")
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO "Producto" (codigo, nombre, descripcion, precio, stock, "stockMinimo", "categoriaId", "updatedAt")
+       VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
        ON CONFLICT (codigo) DO NOTHING`,
       [codigo, nombre, descripcion, precio, stock, stockMinimo, idPorNombre.get(categoria)],
     );
